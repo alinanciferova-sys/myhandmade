@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Моя Мастерская</title>
+    <style>
+        :root {
+            --primary-color: #e67e22;
+            --text-color: #333;
+            --bg-color: #f9f9f9;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+        }
+
+        header {
+            background-color: #fff;
+            padding: 30px 0;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            margin: 0;
+            color: #2c3e50;
+            font-size: 2.5rem;
+        }
+
+        .about-section {
+            background-color: #fff;
+            max-width: 1000px;
+            margin: 0 auto 60px auto;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+            display: flex;
+            align-items: center;
+            gap: 40px;
+        }
+
+        .about-photo {
+            flex: 0 0 250px;
+            height: 250px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid var(--primary-color);
+        }
+
+        .about-text {
+            flex: 1;
+        }
+
+        .about-text h2 {
+            margin-top: 0;
+            color: #2c3e50;
+        }
+
+        @media (max-width: 768px) {
+            .about-section {
+                flex-direction: column;
+                text-align: center;
+                padding: 20px;
+            }
+            .about-photo {
+                margin-bottom: 20px;
+            }
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            padding-bottom: 50px;
+        }
+
+        .product-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+
+        .product-info {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-title {
+            font-size: 1.2rem;
+            margin: 0 0 10px;
+            color: #2c3e50;
+        }
+
+        .product-desc {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.4;
+            flex-grow: 1;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .buy-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .buy-btn:hover {
+            background-color: #d35400;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 900px;
+            position: relative;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+            animation: slideDown 0.4s ease;
+        }
+
+        @keyframes slideDown {
+            from {transform: translateY(-50px); opacity: 0;}
+            to {transform: translateY(0); opacity: 1;}
+        }
+
+        .close-modal {
+            color: #aaa;
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 30px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10;
+        }
+
+        .close-modal:hover {
+            color: #000;
+        }
+
+        .modal-body {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .carousel-container {
+            flex: 1 1 400px;
+            background: #000;
+            position: relative;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .carousel-slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            max-height: 500px;
+        }
+        
+        .carousel-slide.active {
+            display: block;
+        }
+
+        .carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: rgba(255,255,255,0.3);
+            border: none;
+            cursor: pointer;
+            padding: 15px;
+            font-size: 24px;
+            color: white;
+            border-radius: 50%;
+            transition: background 0.3s;
+        }
+        
+        .carousel-btn:hover {
+            background-color: rgba(255,255,255,0.8);
+            color: #000;
+        }
+
+        .prev { left: 20px; }
+        .next { right: 20px; }
+
+        .modal-details {
+            flex: 1 1 350px;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .modal-title {
+            margin-top: 0;
+            font-size: 2rem;
+            color: #2c3e50;
+        }
+
+        .modal-price {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            font-weight: bold;
+            margin: 10px 0 20px;
+        }
+
+        .modal-desc {
+            line-height: 1.6;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .modal-buy-btn {
+            background-color: #27ae60;
+            color: white;
+            text-decoration: none;
+            text-align: center;
+            padding: 15px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: background 0.3s;
+            display: block;
+        }
+
+        .modal-buy-btn:hover {
+            background-color: #219150;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            border-top: 1px solid #eee;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Моя Мастерская</h1>
+        <p>Уникальные изделия ручной работы</p>
+    </header>
+
+    <div class="container">
+
+        <!-- СЕКЦИЯ "ОБ АВТОРЕ" -->
+        <section class="about-section">
+            <img src="PHOTO1.jpg" alt="Фото автора" class="about-photo">
+            
+            <div class="about-text">
+                <h2>Доброго времени суток! Меня зовут Иванова Алина!</h2>
+                <p>
+                    Здесь вы можете найти мои работы. Я занимаюсь созданием уникальных вещей уже более 5 лет. 
+                    Каждое изделие создается с душой и вниманием к деталям. Я использую только качественные материалы 
+                    и стараюсь, чтобы каждая вещь приносила радость своему владельцу.
+                </p>
+                <p>
+                    Если у вас есть вопросы или вы хотите сделать индивидуальный заказ, свяжитесь со мной через форму оплаты 
+                    или в социальных сетях.
+                </p>
+            </div>
+        </section>
+
+        <!-- СЕТКА ТОВАРОВ -->
+        <div class="products-grid">
+
+            <!-- ТОВАР 1 -->
+            <div class="product-card">
+                <img src="photo2.jpg" alt="Изделие 1" class="product-image">
+                
+                <div class="product-info">
+                    <h3 class="product-title">Символ года - лошадка</h3>
+                    <p class="product-desc">Символы Нового года - лошадки. Каждая лошадка связана с любовью в каждой петельке.</p>
+                    <div class="product-price">650 ₽</div>
+                    
+                    <button class="buy-btn" 
+                        onclick="openModal(
+                            'Символ года - лошадка',
+                            '650 ₽',
+                            'Вязаная лошадка ручной работы. Каждая лошадка связана с любовью в каждой петельке и заряжена на успех в новом году.',
+                            ['photo4.jpg', 'photo3.jpg'],
+                            'https://your-payment-link.com'
+                        )">
+                        Купить
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            
+            <div class="modal-body">
+                <div class="carousel-container">
+                    <button class="carousel-btn prev" onclick="changeSlide(-1)">&#10094;</button>
+                    <button class="carousel-btn next" onclick="changeSlide(1)">&#10095;</button>
+                    <div id="carouselImages"></div>
+                </div>
+
+                <div class="modal-details">
+                    <h2 id="modalTitle" class="modal-title">Название товара</h2>
+                    <div id="modalPrice" class="modal-price">0 ₽</div>
+                    <p id="modalDesc" class="modal-desc">Описание...</p>
+                    
+                    <a id="modalBuyLink" href="#" target="_blank" class="modal-buy-btn">
+                        Оформить заказ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2023 Моя Мастерская. Все права защищены.
+    </footer>
+
+    <!-- СКРИПТЫ -->
+    <script>
+        const modal = document.getElementById("productModal");
+        const modalTitle = document.getElementById("modalTitle");
+        const modalPrice = document.getElementById("modalPrice");
+        const modalDesc = document.getElementById("modalDesc");
+        const modalBuyLink = document.getElementById("modalBuyLink");
+        const carouselContainer = document.getElementById("carouselImages");
+
+        let currentSlideIndex = 0;
+
+        function openModal(title, price, desc, images, link) {
+            modalTitle.innerText = title;
+            modalPrice.innerText = price;
+            modalDesc.innerText = desc;
+            modalBuyLink.href = link;
+
+            carouselContainer.innerHTML = "";
+            
+            images.forEach((imgSrc, index) => {
+                const img = document.createElement("img");
+                img.src = imgSrc;
+                img.className = "carousel-slide";
+                if (index === 0) img.classList.add("active");
+                carouselContainer.appendChild(img);
+            });
+
+            currentSlideIndex = 0;
+            modal.style.display = "block";
+        }
+
+        function closeModal() {
+            modal.style.display = "none";
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        function changeSlide(n) {
+            const slides = document.getElementsByClassName("carousel-slide");
+            if (slides.length === 0) return;
+            
+            slides[currentSlideIndex].classList.remove("active");
+            currentSlideIndex += n;
+
+            if (currentSlideIndex >= slides.length) {
+                currentSlideIndex = 0;
+            }
+            if (currentSlideIndex < 0) {
+                currentSlideIndex = slides.length - 1;
+            }
+
+            slides[currentSlideIndex].classList.add("active");
+        }
+    </script>
+
+</body>
+</html>
